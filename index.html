@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>REXO CHAT</title>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
+<style>
+body, button, input { cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><polygon points="0,0 0,24 8,20 12,28 16,24 12,16 20,16" fill="black" stroke="red" stroke-width="2"/></svg>') 0 0, auto; }
+
+body {
+    margin: 0;
+    font-family: 'Russo One', sans-serif;
+    background-color: #000;
+    background-image: repeating-linear-gradient(45deg,#111 0px,#111 2px,#000 2px,#000 6px);
+    color: #fff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+@keyframes neonGlow {0%,100%{text-shadow:0 0 8px #aa0000,0 0 16px #770000;}50%{text-shadow:0 0 12px #ff0000,0 0 24px #cc0000;}}
+.title {text-align:center;font-size:38px;color:#ff0000;animation:neonGlow 0.8s infinite alternate;margin-bottom:10px;-webkit-text-stroke:1px #ff0000;}
+.title::before,.title::after {content:"★";color:#ff0000;margin:0 8px;}
+
+.box {
+    background: rgba(0,0,0,0.85);
+    padding: 25px;
+    border-radius: 8px;
+    width: 450px;
+    box-shadow: 0 0 12px #ff0000;
+    border: 1px solid #ff0000;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    margin: 6px 0;
+    background: #111;
+    border: 1px solid #222;
+    color: #fff;
+    border-radius: 5px;
+    transition: 0.3s;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+input:focus {
+    outline: none;
+    box-shadow: 0 0 2px #ff0000;
+    border-color: #ff0000;
+}
+
+.crypto-container { position: relative; width: 100%; }
+#toggleCrypto {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    color: #ff0000;
+    font-size: 18px;
+}
+
+#loginBox button {
+    width: 100%;
+    padding: 12px;
+    background: #d10000;
+    border: none;
+    color: white;
+    font-weight: bold;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+#messages {
+    height: 300px;
+    overflow-y: auto;
+    background: #0b0b0b;
+    border: 1px solid #222;
+    border-radius: 5px;
+    padding: 10px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    position: relative;
+}
+
+.message {
+    display: flex;
+    align-items: center;
+    background: #111;
+    padding: 6px 10px;
+    margin: 4px 0;
+    border-radius: 8px;
+    border: 1px solid #ff0000;
+}
+.message:hover { box-shadow: 0 0 8px #ff0000; }
+
+.avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 6px;
+}
+
+.username { color: #ff0; }
+
+.chat-buttons { display: flex; justify-content: space-between; margin-bottom: 6px; }
+.chat-buttons button {
+    width: 32%;
+    padding: 10px;
+    color: white;
+    border: none;
+    border-radius: 5px;
+}
+#sendBtn { background: #d10000; }
+#photoBtn { background: #00a600; }
+#mediaBtn { background: #0077ff; }
+
+#announcementBox {
+    background: #000;
+    border: 1px solid #ff0;
+    border-radius: 6px;
+    padding: 6px 10px;
+    margin-bottom: 10px;
+    box-shadow: 0 0 10px #ff0;
+    overflow: hidden;
+    height: 24px;
+    position: relative;
+}
+#announcement {
+    position: absolute;
+    white-space: nowrap;
+    color: #ff0;
+    animation: moveAnnouncement 8s linear infinite;
+}
+@keyframes moveAnnouncement { 0%{left:100%;}100%{left:-100%;} }
+
+#clock {
+    position: absolute;
+    top: 5px;
+    right: 10px;
+    font-size: 22px;
+    background: #000;
+    padding: 2px 5px;
+}
+
+.rgbChar { display:inline-block; }
+</style>
+</head>
+
+<body>
+
+<div id="loginBox" class="box">
+    <div class="title">REXO CHAT</div>
+    <input type="text" id="username" placeholder="Kullanıcı Adı">
+    <div class="crypto-container">
+        <input type="password" id="crypto" placeholder="Kripto Kod">
+        <span id="toggleCrypto">👁</span>
+    </div>
+    <button onclick="login()">Giriş Yap</button>
+</div>
+
+<div id="chatBox" class="box" style="display:none;">
+    <div class="title">REXO CHAT</div>
+
+    <div id="announcementBox">
+        <div id="announcement">‼ DUYURU: Bu Sistem LOG Kaydı Tutmaz! Mesajlarınız Her Saat Kalıcı Olarak Silinir! ‼</div>
+    </div>
+
+    <div id="messages">
+        <div id="clock"></div>
+    </div>
+
+    <div class="chat-buttons">
+        <button id="sendBtn" onclick="sendMessage()">Mesaj</button>
+        <button id="photoBtn">Fotoğraf</button>
+        <button id="mediaBtn">Ses/Video</button>
+    </div>
+
+    <input type="text" id="msgInput" placeholder="Mesaj yaz..." onkeydown="checkEnter(event)">
+</div>
+
+<script>
+let currentUser = "";
+let currentAvatarColor = "";
+
+function stringToColor(str){
+    let hash=0; for(let i=0;i<str.length;i++){hash=str.charCodeAt(i)+((hash<<5)-hash);}
+    let color='#'; for(let i=0;i<3;i++){let value=(hash>>(i*8))&0xFF;color+=('00'+value.toString(16)).slice(-2);}
+    return color;
+}
+
+function login(){
+    const username=document.getElementById('username').value;
+    const crypto=document.getElementById('crypto').value;
+    if(username===""||crypto===""){alert("Boş bırakma!"); return;}
+    currentUser=username;
+    currentAvatarColor=stringToColor(username);
+    document.getElementById("loginBox").style.display="none";
+    document.getElementById("chatBox").style.display="flex";
+    addMessage("Sistem","Hoşgeldin "+username);
+    updateClock();
+    setInterval(updateClock,1000);
+}
+
+function sendMessage(){
+    const input=document.getElementById("msgInput");
+    if(input.value==="") return;
+    addMessage(currentUser,input.value,currentAvatarColor);
+    input.value="";
+}
+
+function addMessage(user,text,color){
+    const messages=document.getElementById("messages");
+    const div=document.createElement("div");
+    div.classList.add("message");
+
+    let avatar=document.createElement("div");
+    avatar.classList.add("avatar");
+    avatar.style.backgroundColor=color||"#ff0";
+    avatar.textContent=user.charAt(0).toUpperCase();
+
+    let usernameSpan=document.createElement("span");
+    usernameSpan.classList.add("username");
+    usernameSpan.textContent=user;
+
+    let textNode=document.createTextNode(": "+text);
+
+    div.appendChild(avatar);
+    div.appendChild(usernameSpan);
+    div.appendChild(textNode);
+
+    messages.appendChild(div);
+    messages.scrollTop=messages.scrollHeight;
+}
+
+function checkEnter(e){ if(e.key==="Enter"){ sendMessage(); e.preventDefault(); } }
+
+document.getElementById('toggleCrypto').addEventListener('click', function(){
+    const cryptoInput=document.getElementById('crypto');
+    cryptoInput.type=(cryptoInput.type==='password')?'text':'password';
+});
+
+/* 🔥 SADECE BURASI DEĞİŞTİ */
+function updateClock(){
+    const clock = document.getElementById("clock");
+    const now = new Date();
+    let h = now.getHours().toString().padStart(2,'0');
+    let m = now.getMinutes().toString().padStart(2,'0');
+    let s = now.getSeconds().toString().padStart(2,'0');
+    const timeStr = `${h}:${m}:${s}`;
+
+    if(clock.childElementCount === 0){
+        for(let i=0;i<timeStr.length;i++){
+            const span = document.createElement("span");
+            span.className = "rgbChar";
+            span.textContent = timeStr[i];
+
+            setInterval(()=>{
+                span.style.color = `rgb(${rand()},${rand()},${rand()})`;
+            }, 120 + Math.random()*120);
+
+            clock.appendChild(span);
+        }
+    } else {
+        for(let i=0;i<timeStr.length;i++){
+            clock.children[i].textContent = timeStr[i];
+        }
+    }
+}
+
+function rand(){
+    return Math.floor(Math.random()*256);
+}
+</script>
+
+</body>
+</html>
